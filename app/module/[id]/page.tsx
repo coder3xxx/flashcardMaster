@@ -5,6 +5,24 @@ import { useRouter, useParams } from "next/navigation"
 import { getSupabaseClient } from "@/lib/supabase/client"
 import Link from "next/link"
 import CreateTopicModal from "@/components/create-topic-modal"
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core"
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { GripVertical } from "lucide-react"
 
 export default function ModulePage() {
   const [module, setModule] = useState<any>(null)
@@ -43,7 +61,7 @@ export default function ModulePage() {
       .from("topics")
       .select("*")
       .eq("module_id", moduleId)
-      .order("created_at", { ascending: false })
+      .order("order_index", { ascending: true })
 
     if (!error && data) {
       setTopics(data)
@@ -55,6 +73,37 @@ export default function ModulePage() {
     const supabase = getSupabaseClient()
     await supabase.from("topics").delete().eq("id", topicId)
     fetchTopics()
+  }
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      const oldIndex = topics.findIndex((topic) => topic.id === active.id)
+      const newIndex = topics.findIndex((topic) => topic.id === over.id)
+
+      const newTopics = arrayMove(topics, oldIndex, newIndex)
+      setTopics(newTopics)
+
+      // Update order_index in database
+      const supabase = getSupabaseClient()
+      const updates = newTopics.map((topic, index) => ({
+        id: topic.id,
+        order_index: index,
+      }))
+
+      // Batch update all topics
+      for (const update of updates) {
+        await supabase.from("topics").update({ order_index: update.order_index }).eq("id", update.id)
+      }
+    }
   }
 
   if (loading) {
@@ -103,39 +152,19 @@ export default function ModulePage() {
             </button>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {topics.map((topic) => (
-              <div
-                key={topic.id}
-                className="bg-card border border-border/30 rounded-xl overflow-hidden hover:border-primary/50 transition-all glow-effect group cursor-pointer"
-              >
-                {topic.image_url && (
-                  <div className="w-full h-32 bg-background/50 relative">
-                    <img
-                      src={topic.image_url || "/placeholder.svg"}
-                      alt={topic.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-                <Link href={`/topic/${topic.id}`} className="p-6 block hover:bg-background/50 transition-colors">
-                  <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
-                    {topic.title}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{topic.description || "No description"}</p>
-                </Link>
-                <button
-                  onClick={(e) => {
-                    e.preventDefault()
-                    handleDeleteTopic(topic.id)
-                  }}
-                  className="px-6 py-2 text-muted-foreground hover:text-destructive transition-colors text-sm w-full border-t border-border/30 hover:bg-destructive/10"
-                >
-                  Delete Topic
-                </button>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={topics.map((topic) => topic.id)} strategy={verticalListSortingStrategy}>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {topics.map((topic) => (
+                  <SortableTopic
+                    key={topic.id}
+                    topic={topic}
+                    onDelete={() => handleDeleteTopic(topic.id)}
+                  />
+                ))}
               </div>
-            ))}
-          </div>
+            </SortableContext>
+          </DndContext>
         )}
       </main>
 
@@ -145,6 +174,59 @@ export default function ModulePage() {
         onClose={() => setShowCreateTopic(false)}
         onCreated={fetchTopics}
       />
+    </div>
+  )
+}
+
+function SortableTopic({ topic, onDelete }: { topic: any; onDelete: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: topic.id,
+  })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="bg-card border border-border/30 rounded-xl overflow-hidden hover:border-primary/50 transition-all glow-effect group relative"
+    >
+      <button
+        {...attributes}
+        {...listeners}
+        className="absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors bg-card/80 backdrop-blur-sm rounded p-1"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <GripVertical className="w-4 h-4" />
+      </button>
+      {topic.image_url && (
+        <div className="w-full h-32 bg-background/50 relative">
+          <img
+            src={topic.image_url || "/placeholder.svg"}
+            alt={topic.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
+      <Link href={`/topic/${topic.id}`} className="p-6 block hover:bg-background/50 transition-colors">
+        <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+          {topic.title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{topic.description || "No description"}</p>
+      </Link>
+      <button
+        onClick={(e) => {
+          e.preventDefault()
+          onDelete()
+        }}
+        className="px-6 py-2 text-muted-foreground hover:text-destructive transition-colors text-sm w-full border-t border-border/30 hover:bg-destructive/10"
+      >
+        Delete Topic
+      </button>
     </div>
   )
 }

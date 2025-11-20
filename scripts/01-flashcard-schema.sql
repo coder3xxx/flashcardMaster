@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS modules (
   description TEXT,
   image_url TEXT,
   color_scheme TEXT DEFAULT 'indigo',
+  order_index INT DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS cards (
   back_audio_url TEXT,
   back_video_url TEXT,
   back_type TEXT DEFAULT 'text', -- 'text', 'image', 'audio', 'video'
+  order_index INT DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -61,6 +63,29 @@ CREATE TABLE IF NOT EXISTS study_progress (
   next_review_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Update existing records to have proper order_index based on created_at
+-- (This will only affect records if tables already existed with data)
+UPDATE modules SET order_index = sub.row_num - 1
+FROM (
+  SELECT id, row_number() OVER (ORDER BY created_at ASC) as row_num
+  FROM modules
+) AS sub
+WHERE modules.id = sub.id;
+
+UPDATE topics SET order_index = sub.row_num - 1
+FROM (
+  SELECT id, row_number() OVER (PARTITION BY module_id ORDER BY created_at ASC) as row_num
+  FROM topics
+) AS sub
+WHERE topics.id = sub.id;
+
+UPDATE cards SET order_index = sub.row_num - 1
+FROM (
+  SELECT id, row_number() OVER (PARTITION BY topic_id ORDER BY created_at ASC) as row_num
+  FROM cards
+) AS sub
+WHERE cards.id = sub.id;
 
 -- Enable Row Level Security (RLS)
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;

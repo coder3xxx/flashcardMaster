@@ -50,6 +50,17 @@ export default function CreateTopicModal({ moduleId, isOpen, onClose, onCreated 
         imageUrl = data?.path
       }
 
+      // Get max order_index for this module
+      const { data: existingTopics } = await supabase
+        .from("topics")
+        .select("order_index")
+        .eq("module_id", moduleId)
+        .order("order_index", { ascending: false })
+        .limit(1)
+
+      const maxOrderIndex = existingTopics && existingTopics.length > 0 ? existingTopics[0].order_index : -1
+      const newOrderIndex = maxOrderIndex + 1
+
       // Create topic
       const { error: insertError } = await supabase.from("topics").insert([
         {
@@ -57,6 +68,7 @@ export default function CreateTopicModal({ moduleId, isOpen, onClose, onCreated 
           title,
           description: description || null,
           image_url: imageUrl,
+          order_index: newOrderIndex,
         },
       ])
 

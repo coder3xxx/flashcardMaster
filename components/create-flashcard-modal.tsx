@@ -114,6 +114,17 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
         backMediaUrl = data?.path
       }
 
+      // Get max order_index for this topic
+      const { data: existingCards } = await supabase
+        .from("cards")
+        .select("order_index")
+        .eq("topic_id", topicId)
+        .order("order_index", { ascending: false })
+        .limit(1)
+
+      const maxOrderIndex = existingCards && existingCards.length > 0 ? existingCards[0].order_index : -1
+      const newOrderIndex = maxOrderIndex + 1
+
       // Create flashcard
       const { error: insertError } = await supabase.from("cards").insert([
         {
@@ -126,6 +137,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
           back_image_url: backMediaType === "image" ? backMediaUrl : null,
           back_audio_url: backMediaType === "audio" ? backMediaUrl : null,
           back_video_url: backMediaType === "video" ? backMediaUrl : null,
+          order_index: newOrderIndex,
         },
       ])
 

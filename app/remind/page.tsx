@@ -37,18 +37,6 @@ export default function RemindPage() {
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const router = useRouter();
 
-  useEffect(() => {
-    const supabase = getSupabaseClient();
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        router.push("/auth/login");
-        return;
-      }
-      fetchRemindCards();
-    });
-  }, [router]);
-
   const fetchRemindCards = async () => {
     // Mock data for now
     const mockData: RemindCard[] = [
@@ -151,6 +139,18 @@ export default function RemindPage() {
     // Mock: Clear all
     setRemindCards([]);
   };
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        router.push("/auth/login");
+        return;
+      }
+      fetchRemindCards();
+    });
+  }, [router]);
 
   const toggleFlip = (cardId: string) => {
     setFlipped((prev) => ({
@@ -273,7 +273,7 @@ export default function RemindPage() {
                   </div>
 
                   {/* Cards Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {group.cards.map((remindCard) => (
                       <RemindCard
                         key={remindCard.id}

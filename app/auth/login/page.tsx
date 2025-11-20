@@ -36,7 +36,13 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-[#1a1a2e] to-background flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-        <div className="bg-card border border-border/30 rounded-xl p-8 glow-effect">
+        <div
+          className="border border-border/30 rounded-xl p-8 glow-effect"
+          style={{
+            background: "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+          }}
+        >
           <h1 className="text-2xl font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             Flashcard Master
           </h1>
@@ -53,7 +59,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary transition-colors"
+                className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm transition-colors"
                 placeholder="you@example.com"
               />
             </div>
@@ -64,9 +70,15 @@ export default function Login() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary transition-colors"
+                className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm transition-colors"
                 placeholder="••••••••"
               />
+              <Link
+                href="/auth/forgot-password"
+                className="text-sm text-primary hover:underline mt-2 block"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             <button

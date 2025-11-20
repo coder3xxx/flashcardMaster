@@ -23,6 +23,18 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import NavHeader from "@/components/nav-header";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function TopicPage() {
   const [topic, setTopic] = useState<any>(null);
@@ -131,23 +143,7 @@ export default function TopicPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-[#1a1a2e] to-background">
-      {/* Navigation */}
-      <nav className="border-b border-border/30 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link
-            href="/dashboard"
-            className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
-          >
-            Flashcard Master
-          </Link>
-          <Link
-            href="/dashboard"
-            className="px-4 py-2 rounded-lg border border-border hover:bg-card transition-colors"
-          >
-            Back
-          </Link>
-        </div>
-      </nav>
+      <NavHeader showBack backHref="/dashboard" backLabel="Back" />
 
       <main className="max-w-7xl mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-8">
@@ -192,7 +188,7 @@ export default function TopicPage() {
               items={cards.map((card) => card.id)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {cards.map((card) => (
                   <SortableCard
                     key={card.id}
@@ -229,6 +225,7 @@ function SortableCard({
   onFlip: () => void;
   onDelete: () => void;
 }) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const {
     attributes,
     listeners,
@@ -242,16 +239,27 @@ function SortableCard({
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+    transition: isDragging ? "none" : transition,
+    opacity: 1,
+    zIndex: isDragging ? 9999 : "auto",
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="space-y-4 relative">
+    <div
+      ref={setNodeRef}
+      style={{
+        ...style,
+        background:
+          "linear-gradient(135deg, rgba(147, 197, 253, 0.15) 0%, rgba(196, 181, 253, 0.15) 100%)",
+        boxShadow:
+          "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+      }}
+      className="border border-white/20 rounded-xl overflow-hidden hover:border-primary/50 transition-all group relative backdrop-blur-sm"
+    >
       <button
         {...attributes}
         {...listeners}
-        className="absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors bg-card/80 backdrop-blur-sm rounded p-1"
+        className="absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors bg-white/20 backdrop-blur-sm rounded p-1 border border-white/10"
         onClick={(e) => e.stopPropagation()}
       >
         <GripVertical className="w-4 h-4" />
@@ -259,7 +267,7 @@ function SortableCard({
       {/* Flip Card */}
       <div
         onClick={onFlip}
-        className="h-56 cursor-pointer"
+        className="h-40 cursor-pointer"
         style={{ perspective: "1000px" }}
       >
         <div
@@ -272,45 +280,49 @@ function SortableCard({
         >
           {/* Front Side */}
           <div
-            className="absolute inset-0 w-full h-full bg-card border border-border/30 rounded-xl p-5 flex flex-col items-center justify-center text-center glow-effect hover:border-primary/50"
+            className="absolute inset-0 w-full h-full p-4 flex flex-col items-center justify-center text-center hover:opacity-90 transition-all rounded-t-xl"
             style={{
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
+              background:
+                "linear-gradient(135deg, rgba(147, 197, 253, 0.25) 0%, rgba(196, 181, 253, 0.25) 100%)",
             }}
           >
-            <div className="space-y-3">
+            <div className="space-y-2">
               {card.front_image_url && (
                 <img
                   src={card.front_image_url || "/placeholder.svg"}
                   alt="Front"
-                  className="w-full h-20 object-cover rounded-lg"
+                  className="w-full h-16 object-cover rounded-lg"
                 />
               )}
               <div>
-                <p className="text-sm text-muted-foreground mb-2">Question</p>
-                <p className="text-base font-semibold">{card.front}</p>
+                <p className="text-xs text-muted-foreground mb-1">Question</p>
+                <p className="text-sm font-semibold line-clamp-3">
+                  {card.front}
+                </p>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Click to reveal answer
-              </p>
+              <p className="text-xs text-muted-foreground">Click to reveal</p>
             </div>
           </div>
 
           {/* Back Side - rotated 180deg initially, so when card flips it shows correctly */}
           <div
-            className="absolute inset-0 w-full h-full bg-card border border-border/30 rounded-xl p-5 flex flex-col items-center justify-center text-center glow-effect hover:border-primary/50"
+            className="absolute inset-0 w-full h-full p-4 flex flex-col items-center justify-center text-center hover:opacity-90 transition-all rounded-t-xl"
             style={{
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
               transform: "rotateY(180deg)",
+              background:
+                "linear-gradient(135deg, rgba(196, 181, 253, 0.25) 0%, rgba(251, 207, 232, 0.25) 100%)",
             }}
           >
-            <div className="space-y-3 w-full">
+            <div className="space-y-2 w-full">
               {card.back_type === "image" && card.back_image_url && (
                 <img
                   src={card.back_image_url || "/placeholder.svg"}
                   alt="Answer"
-                  className="w-full h-20 object-cover rounded-lg"
+                  className="w-full h-16 object-cover rounded-lg"
                 />
               )}
               {card.back_type === "audio" && card.back_audio_url && (
@@ -320,25 +332,69 @@ function SortableCard({
                 <video
                   src={card.back_video_url}
                   controls
-                  className="w-full h-20 rounded-lg"
+                  className="w-full h-16 rounded-lg"
                 />
               )}
               <div>
-                <p className="text-sm text-muted-foreground mb-2">Answer</p>
-                <p className="text-sm">{card.back}</p>
+                <p className="text-xs text-muted-foreground mb-1">Answer</p>
+                <p className="text-sm line-clamp-3">{card.back}</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Delete Button */}
-      <button
-        onClick={onDelete}
-        className="w-full px-4 py-2 text-muted-foreground hover:text-destructive transition-colors text-sm border border-border/30 rounded-lg hover:bg-destructive/10"
-      >
-        Delete Card
-      </button>
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogTrigger asChild>
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowDeleteConfirm(true);
+            }}
+            className="px-6 py-2 text-muted-foreground hover:text-destructive transition-colors text-sm w-full border-t border-white/10 hover:bg-destructive/10 backdrop-blur-sm bg-white/5"
+          >
+            Delete Card
+          </button>
+        </AlertDialogTrigger>
+        <AlertDialogContent
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+            border: "1px solid rgba(255, 255, 255, 0.2)",
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Card</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this flashcard? This action cannot
+              be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setShowDeleteConfirm(false);
+              }}
+              className="bg-transparent border border-white/20 text-muted-foreground hover:bg-white/5 hover:text-foreground backdrop-blur-sm"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onDelete();
+                setShowDeleteConfirm(false);
+              }}
+              className="bg-transparent border border-destructive/50 text-destructive hover:bg-destructive/10 hover:border-destructive backdrop-blur-sm"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

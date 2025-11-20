@@ -165,12 +165,18 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-card border border-border/30 rounded-xl p-6 w-full max-w-2xl glow-effect my-8">
+      <div 
+        className="border border-white/20 rounded-xl p-6 w-full max-w-2xl my-8 backdrop-blur-sm"
+        style={{
+          background: "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+        }}
+      >
         <h2 className="text-2xl font-bold mb-4">Create New Flashcard</h2>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Front Side */}
-          <div className="border-b border-border/30 pb-6">
+          <div className="border-b border-white/20 pb-6">
             <h3 className="text-lg font-semibold mb-4">Front Side</h3>
 
             <div className="space-y-4">
@@ -181,7 +187,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                   placeholder="Enter question or prompt"
                   value={frontText}
                   onChange={(e) => setFrontText(e.target.value)}
-                  className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm"
                   required
                 />
               </div>
@@ -193,7 +199,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                     <img
                       src={frontImagePreview || "/placeholder.svg"}
                       alt="Front preview"
-                      className="w-full h-32 object-cover rounded-lg border border-border/30"
+                      className="w-full h-32 object-cover rounded-lg border border-white/20"
                     />
                   </div>
                 )}
@@ -201,7 +207,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                   type="file"
                   accept="image/*"
                   onChange={handleFrontImageChange}
-                  className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                  className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm"
                 />
               </div>
             </div>
@@ -218,7 +224,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                   placeholder="Enter answer"
                   value={backText}
                   onChange={(e) => setBackText(e.target.value)}
-                  className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary resize-none"
+                  className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 resize-none backdrop-blur-sm"
                   rows={3}
                   required
                 />
@@ -233,7 +239,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                     className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                       backMediaType === "text"
                         ? "bg-primary text-primary-foreground"
-                        : "border border-border hover:bg-card"
+                        : "border border-white/20 hover:bg-white/10 backdrop-blur-sm"
                     }`}
                   >
                     Text Only
@@ -300,7 +306,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                           <audio
                             ref={audioRef}
                             controls
-                            className="w-full bg-background border border-border/50 rounded-lg"
+                            className="w-full bg-white/10 border border-white/20 rounded-lg backdrop-blur-sm"
                           />
                         )}
                         <div className="text-sm text-muted-foreground">Or upload an audio file:</div>
@@ -311,7 +317,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                       type="file"
                       accept={backMediaType === "image" ? "image/*" : backMediaType === "audio" ? "audio/*" : "video/*"}
                       onChange={handleBackMediaChange}
-                      className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                      className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm"
                     />
 
                     {backMediaPreview && (
@@ -320,21 +326,21 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
                           <img
                             src={backMediaPreview || "/placeholder.svg"}
                             alt="Back media preview"
-                            className="w-full h-32 object-cover rounded-lg border border-border/30"
+                            className="w-full h-32 object-cover rounded-lg border border-white/20"
                           />
                         )}
                         {backMediaType === "audio" && (
                           <audio
                             src={backMediaPreview}
                             controls
-                            className="w-full bg-background border border-border/50 rounded-lg"
+                            className="w-full bg-white/10 border border-white/20 rounded-lg backdrop-blur-sm"
                           />
                         )}
                         {backMediaType === "video" && (
                           <video
                             src={backMediaPreview}
                             controls
-                            className="w-full h-48 object-cover rounded-lg border border-border/30"
+                            className="w-full h-48 object-cover rounded-lg border border-white/20"
                           />
                         )}
                       </div>
@@ -356,7 +362,7 @@ export default function CreateFlashcardModal({ topicId, isOpen, onClose, onCreat
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-border rounded-lg font-semibold hover:bg-card transition-colors"
+              className="flex-1 px-4 py-2 border border-white/20 rounded-lg font-semibold hover:bg-white/10 transition-colors backdrop-blur-sm"
             >
               Cancel
             </button>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { getSupabaseClient } from "@/lib/supabase/client"
-import Link from "next/link"
+import NavHeader from "@/components/nav-header"
 
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(null)
@@ -81,26 +81,19 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-[#1a1a2e] to-background">
-      {/* Navigation */}
-      <nav className="border-b border-border/30 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link
-            href="/dashboard"
-            className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
-          >
-            Flashcard Master
-          </Link>
-          <Link href="/dashboard" className="px-4 py-2 rounded-lg border border-border hover:bg-card transition-colors">
-            Back to Dashboard
-          </Link>
-        </div>
-      </nav>
+      <NavHeader />
 
       <main className="max-w-2xl mx-auto px-4 py-12">
         <h1 className="text-4xl font-bold mb-8">Profile Settings</h1>
 
         {/* Profile Section */}
-        <div className="bg-card border border-border/30 rounded-xl p-6 mb-6 glow-effect">
+        <div 
+          className="border border-white/20 rounded-xl p-6 mb-6 backdrop-blur-sm"
+          style={{
+            background: "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+          }}
+        >
           <h2 className="text-2xl font-semibold mb-6">User Information</h2>
           <div className="space-y-4">
             <div>
@@ -112,7 +105,7 @@ export default function ProfilePage() {
                 type="email"
                 value={user?.email}
                 disabled
-                className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-muted-foreground focus:outline-none"
+                className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-muted-foreground focus:outline-none backdrop-blur-sm"
               />
             </div>
             <div>
@@ -124,7 +117,7 @@ export default function ProfilePage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm"
               />
             </div>
             <button
@@ -138,7 +131,13 @@ export default function ProfilePage() {
         </div>
 
         {/* Password Section */}
-        <div className="bg-card border border-border/30 rounded-xl p-6 glow-effect">
+        <div 
+          className="border border-white/20 rounded-xl p-6 backdrop-blur-sm"
+          style={{
+            background: "linear-gradient(135deg, rgba(196, 181, 253, 0.2) 0%, rgba(251, 207, 232, 0.2) 100%)",
+            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+          }}
+        >
           <h2 className="text-2xl font-semibold mb-6">Change Password</h2>
           <div className="space-y-4">
             <div>
@@ -150,7 +149,7 @@ export default function ProfilePage() {
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm"
               />
             </div>
             <button

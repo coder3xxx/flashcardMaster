@@ -22,6 +22,18 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { GripVertical } from "lucide-react"
+import NavHeader from "@/components/nav-header"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function Dashboard() {
   const [user, setUser] = useState<any>(null)
@@ -135,32 +147,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-[#1a1a2e] to-background">
-      {/* Navigation */}
-      <nav className="border-b border-border/30 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
-          >
-            Flashcard Master
-          </Link>
-          <div className="flex gap-3">
-            <Link href="/profile" className="px-4 py-2 rounded-lg border border-border hover:bg-card transition-colors">
-              Profile
-            </Link>
-            <button
-              onClick={async () => {
-                const supabase = getSupabaseClient()
-                await supabase.auth.signOut()
-                router.push("/auth/login")
-              }}
-              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </nav>
+      <NavHeader />
 
       <main className="max-w-7xl mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-8">
@@ -175,20 +162,26 @@ export default function Dashboard() {
 
         {/* New Module Form */}
         {showNewModule && (
-          <div className="bg-card border border-border/30 rounded-xl p-6 mb-8 glow-effect">
+          <div 
+            className="border border-white/20 rounded-xl p-6 mb-8 backdrop-blur-sm"
+            style={{
+              background: "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+              boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+            }}
+          >
             <h3 className="text-xl font-semibold mb-4">Create New Module</h3>
             <input
               type="text"
               placeholder="Module title"
               value={newModuleTitle}
               onChange={(e) => setNewModuleTitle(e.target.value)}
-              className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 mb-4 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 mb-4 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 backdrop-blur-sm"
             />
             <textarea
               placeholder="Description (optional)"
               value={newModuleDesc}
               onChange={(e) => setNewModuleDesc(e.target.value)}
-              className="w-full bg-background border border-border/50 rounded-lg px-4 py-2 mb-4 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary resize-none"
+              className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 mb-4 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 resize-none backdrop-blur-sm"
               rows={3}
             />
             <div className="flex gap-3">
@@ -200,7 +193,7 @@ export default function Dashboard() {
               </button>
               <button
                 onClick={() => setShowNewModule(false)}
-                className="px-6 py-2 border border-border rounded-lg font-semibold hover:bg-card transition-colors"
+                className="px-6 py-2 border border-white/20 rounded-lg font-semibold hover:bg-white/10 transition-colors backdrop-blur-sm"
               >
                 Cancel
               </button>
@@ -240,26 +233,44 @@ export default function Dashboard() {
 }
 
 function SortableModule({ module, onDelete }: { module: any; onDelete: () => void }) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: module.id,
   })
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+    transition: isDragging ? "none" : transition,
+    opacity: 1,
+    zIndex: isDragging ? 9999 : "auto",
   }
+
+  // Simple hash function to get consistent gradient based on ID
+  const hash = module.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const gradientIndex = hash % 6;
+  const gradients = [
+    "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+    "linear-gradient(135deg, rgba(196, 181, 253, 0.2) 0%, rgba(251, 207, 232, 0.2) 100%)",
+    "linear-gradient(135deg, rgba(251, 207, 232, 0.2) 0%, rgba(254, 202, 202, 0.2) 100%)",
+    "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(165, 243, 252, 0.2) 100%)",
+    "linear-gradient(135deg, rgba(196, 181, 253, 0.2) 0%, rgba(167, 243, 208, 0.2) 100%)",
+    "linear-gradient(135deg, rgba(254, 202, 202, 0.2) 0%, rgba(253, 224, 71, 0.2) 100%)",
+  ];
 
   return (
     <div
       ref={setNodeRef}
-      style={style}
-      className="bg-card border border-border/30 rounded-xl p-6 hover:border-primary/50 transition-all glow-effect group relative"
+      style={{
+        ...style,
+        background: gradients[gradientIndex],
+        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+      }}
+      className="border border-white/20 rounded-xl p-6 hover:border-primary/50 transition-all group relative backdrop-blur-sm"
     >
       <button
         {...attributes}
         {...listeners}
-        className="absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors bg-card/80 backdrop-blur-sm rounded p-1"
+        className="absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors bg-white/20 backdrop-blur-sm rounded p-1 border border-white/10"
         onClick={(e) => e.stopPropagation()}
       >
         <GripVertical className="w-4 h-4" />
@@ -272,15 +283,56 @@ function SortableModule({ module, onDelete }: { module: any; onDelete: () => voi
             </h2>
             <p className="text-sm text-muted-foreground">{module.description || "No description"}</p>
           </div>
-          <button
-            onClick={(e) => {
-              e.preventDefault()
-              onDelete()
-            }}
-            className="text-muted-foreground hover:text-destructive transition-colors text-sm"
-          >
-            Delete
-          </button>
+          <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+            <AlertDialogTrigger asChild>
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowDeleteConfirm(true);
+                }}
+                className="text-muted-foreground hover:text-destructive transition-colors text-sm"
+              >
+                Delete
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent
+              style={{
+                background:
+                  "linear-gradient(135deg, rgba(147, 197, 253, 0.2) 0%, rgba(196, 181, 253, 0.2) 100%)",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
+              }}
+            >
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Module</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete &quot;{module.title}&quot;? This action cannot be undone and will delete all topics and cards within this module.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setShowDeleteConfirm(false);
+                  }}
+                  className="bg-transparent border border-white/20 text-muted-foreground hover:bg-white/5 hover:text-foreground backdrop-blur-sm"
+                >
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onDelete();
+                    setShowDeleteConfirm(false);
+                  }}
+                  className="bg-transparent border border-destructive/50 text-destructive hover:bg-destructive/10 hover:border-destructive backdrop-blur-sm"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </Link>
     </div>
